@@ -32,10 +32,14 @@
       width: min(1100px, 100%);
       display:grid;
       gap:16px;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: minmax(320px, .8fr) minmax(0, 1.7fr);
       align-items: start; /* prevents row stretching/jumps */
     }
     @media (max-width:900px){ .app{ grid-template-columns: 1fr; } }
+    @media (max-width:520px){
+      body{ padding:10px; }
+      .card{ padding:12px; }
+    }
 
     .card{
       background: var(--card);
@@ -51,6 +55,13 @@
       gap:12px;
       margin-bottom:10px;
     }
+    .control-card .title{
+      flex-direction:column;
+      align-items:flex-start;
+      gap:2px;
+      margin-bottom:6px;
+    }
+    .control-card .title h1{ white-space:nowrap; }
     h1{ font-size:18px; margin:0; letter-spacing:.2px; }
     .subtitle{ color:var(--muted); font-size:13px; }
 
@@ -68,28 +79,28 @@
     }
 
     .settings{
-      margin:12px 0;
-      padding:12px;
+      margin:8px 0 10px;
+      padding:9px;
       border-radius:14px;
       border:1px solid rgba(255,255,255,.10);
       background: rgba(255,255,255,.04);
       display:grid;
-      gap:10px;
+      gap:7px;
     }
     .settings-grid{
       display:grid;
-      gap:12px;
-      grid-template-columns: 1fr 1.2fr;
+      gap:8px 10px;
+      grid-template-columns: 1fr 1fr;
       align-items:start;
     }
     @media (max-width:640px){ .settings-grid{ grid-template-columns: 1fr; } }
 
     label{ font-size:13px; color:var(--muted); }
-    .row{ display:grid; gap:6px; }
+    .row{ display:grid; gap:4px; }
 
     input[type="number"], select{
       width:100%;
-      padding:10px 12px;
+      padding:8px 10px;
       border-radius:12px;
       border:1px solid rgba(255,255,255,.18);
       background: rgba(0,0,0,.25);
@@ -101,7 +112,7 @@
 	
 	input[type="text"], select{
       width:100%;
-      padding:10px 12px;
+      padding:8px 10px;
       border-radius:12px;
       border:1px solid rgba(255,255,255,.18);
       background: rgba(0,0,0,.25);
@@ -135,12 +146,117 @@
     }
     .click-btn:disabled{ opacity:.45; cursor:not-allowed; }
 
-    /* Stats: interval-level + test outputs + intervals logged */
-    .stats{
+    /* Advanced two-direction recording controls. The left/right positions are
+       intentionally fixed, including on narrow screens, for eyes-free tapping. */
+    .record-buttons{
       display:grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap:12px;
-      margin:12px 0 14px;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      width:100%;
+    }
+    .record-buttons[hidden]{ display:none; }
+    .direction-btn{
+      min-width:0;
+      min-height:clamp(132px, 24vh, 210px);
+      padding:14px 8px;
+      container-type:inline-size;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:5px;
+      border:2px solid rgba(255,255,255,.22);
+      touch-action:manipulation;
+      -webkit-tap-highlight-color:transparent;
+      overflow:hidden;
+    }
+    .direction-btn .direction-arrow{
+      font-size:clamp(42px, 11vw, 72px);
+      line-height:.85;
+    }
+    .direction-btn .direction-name{
+      width:100%;
+      font-size:12px;
+      font-size:clamp(8px, 7.5cqw, 18px);
+      line-height:1.1;
+      text-align:center;
+      white-space:nowrap;
+      overflow-wrap:normal;
+      word-break:keep-all;
+      letter-spacing:-.035em;
+    }
+    .direction-btn .direction-hint{
+      font-size:11px;
+      line-height:1.15;
+      text-align:center;
+      opacity:.82;
+    }
+    .direction-btn.ccw{
+      background:linear-gradient(145deg, #ff9b75, #ff6b6b);
+      color:#24100a;
+      border-radius:18px 8px 8px 18px;
+    }
+    .direction-btn.cw{
+      background:linear-gradient(145deg, #7ee787, #6ea8fe);
+      color:#061126;
+      border-radius:8px 18px 18px 8px;
+    }
+    .direction-btn:disabled{ opacity:.45; }
+    .advanced-option{
+      grid-column:1 / -1;
+      padding:7px 9px;
+      border-radius:12px;
+      border:1px solid rgba(110,168,254,.35);
+      background:rgba(110,168,254,.08);
+    }
+    .advanced-option .toggle{
+      padding:0;
+      border:0;
+      background:transparent;
+      border-radius:0;
+      color:var(--text);
+      font-weight:700;
+    }
+    .direction-breakdown{
+      margin-top:3px;
+      color:var(--muted);
+      font-size:11px;
+      font-weight:600;
+    }
+    .direction-column{ display:none; }
+    body.directional-enabled .direction-column{ display:table-cell; }
+
+    @media (max-width:420px){
+      .record-buttons{ gap:6px; }
+      .direction-btn{ padding:12px 4px; }
+    }
+
+    /* Keep the complete configuration and control workflow visible on a
+       typical desktop viewport without reducing legibility. */
+    @media (min-width:901px){
+      body{ padding:14px; }
+      .control-card{ padding:12px; }
+      .direction-btn{ min-height:clamp(140px, 19vh, 160px); }
+      .control-card .timer{ margin-top:8px; gap:7px; }
+      .control-card .bar{ height:10px; }
+      .control-card .toggle{ padding:6px 8px; }
+      .control-card .toggles{ gap:7px; }
+      .control-card .controls{ gap:8px; }
+      .control-card .left-actions, .control-card .right-actions{ gap:7px; }
+      .control-card .controls button{ padding:9px 12px; }
+      .audio-note{ font-size:11px; line-height:1.15; }
+    }
+
+    /* Compact live statistics panel above the interval log. */
+    .stats-panel{
+      display:grid;
+      grid-template-columns:repeat(5, minmax(0, 1fr));
+      gap:8px;
+      margin:0 0 12px;
+      padding:10px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(0,0,0,.16);
     }
     
 	.stat{
@@ -161,6 +277,17 @@
   		margin-top:2px;
   		letter-spacing:0;
 	}
+
+    @media (max-width:640px){
+      .stats-panel{
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+        gap:7px;
+        padding:8px;
+      }
+      .stats-panel .stat:last-child{ grid-column:1 / -1; }
+      .stat{ padding:7px; }
+      .stat .value{ font-size:16px; }
+    }
 
 
     .controls{
@@ -312,12 +439,12 @@
 <body>
   <div class="app">
     <!-- LEFT -->
-    <div class="card">
+    <div class="card control-card">
       <div id="fatalError" class="banner-error"></div>
 
       <div class="title">
         <h1>Swirl Meter Counter</h1>
-        <div class="subtitle">Configure → Start → Click. Auto-stops after target intervals + 1.</div>
+        <div class="subtitle">Configure → Start → Count</div>
       </div>
 
       <div class="settings">
@@ -333,27 +460,28 @@
 			</div>
 
 		  <div class="row">
-            <label for="intervalSeconds">Interval length (seconds)</label>
+            <label for="intervalSeconds">Interval (seconds)</label>
             <input id="intervalSeconds" type="number" min="1" max="3600" step="1" value="10" />
-            <div class="subtitle">Locked after Start.</div>
           </div>
 
           <div class="row">
-            <label for="eventTypeSelect">Event type (before Start)</label>
+            <label for="eventTypeSelect">Event weight</label>
             <select id="eventTypeSelect">
               <option value="" selected disabled>Select event type…</option>
               <option value="quarter">Quarter-turns</option>
               <option value="half">Half-turns</option>
               <option value="full">Full turns</option>
             </select>
-            <div class="subtitle">Locked after Start.</div>
           </div>
 
           <!-- NEW: desired intervals -->
           <div class="row">
-            <label for="desiredIntervals">Desired number of intervals</label>
+            <label for="desiredIntervals">Target intervals (+1)</label>
             <input id="desiredIntervals" type="number" min="1" max="100000" step="1" value="60" />
-            <div class="subtitle">Auto-stop after (desired + 1) intervals are logged. Locked after Start.</div>
+          </div>
+
+          <div class="row advanced-option">
+            <label class="toggle"><input type="checkbox" id="directionModeToggle" /> Count CW / CCW separately</label>
           </div>
         </div>
 
@@ -361,6 +489,18 @@
       </div>
 
       <button id="clickBtn" class="click-btn" disabled>Select an event type, then Start</button>
+      <div id="directionButtons" class="record-buttons" hidden>
+        <button id="ccwBtn" class="direction-btn ccw" type="button" disabled aria-label="Record counterclockwise event">
+          <span class="direction-arrow" aria-hidden="true">↶</span>
+          <span class="direction-name">COUNTERCLOCKWISE</span>
+          <span id="ccwHint" class="direction-hint">A / Left Arrow · negative</span>
+        </button>
+        <button id="cwBtn" class="direction-btn cw" type="button" disabled aria-label="Record clockwise event">
+          <span class="direction-arrow" aria-hidden="true">↷</span>
+          <span class="direction-name">CLOCKWISE</span>
+          <span id="cwHint" class="direction-hint">D / Right Arrow · positive</span>
+        </button>
+      </div>
 
       <div class="timer">
         <div class="timer-row">
@@ -378,7 +518,7 @@
           <label class="toggle"><input type="checkbox" id="flashToggle" checked /> Flash on log</label>
         </div>
 
-        <div class="subtitle">Audio may require silent mode to be off</div>
+        <div class="subtitle audio-note">Audio may require silent mode to be off</div>
       </div>
 
       <div class="controls">
@@ -392,36 +532,6 @@
         </div>
       </div>
 
-      <!-- Stats + Test Outputs -->
-      <div class="stats">
-	<!-- ALWAYS VISIBLE STATS -->
-        <div class="stat">
-          <div class="label">This interval (events)</div>
-          <div id="intervalValue" class="value">0</div>
-        </div>
-
-        <div class="stat">
-          <div class="label">Intervals logged</div>
-          <div id="intervalsLoggedValue" class="value">0</div>
-        </div>
-        
-	<div class="stat">
-          <div class="label">This interval (turns/sec)</div>
-          <div id="intervalTurnsPerSecValue" class="value">0.000</div>
-        </div>
-
-        <!-- Test output #1: average of turns/sec column -->
-        <div class="stat">
-          <div class="label">Average turns/sec (all intervals)</div>
-          <div id="avgTurnsPerSecAllValue" class="value">0.000</div>
-        </div>
-
-        <!-- Test output #2: MAX of moving-average column (blank until defined) -->
-        <div class="stat">
-          <div class="label" id="movingAvgStatLabel">Max XX-sec avg (turns/sec)</div>
-          <div id="maxOfMovingAvgValue" class="value"></div>
-        </div>
-      </div>
     </div>
 
     <!-- RIGHT -->
@@ -431,6 +541,35 @@
         <div class="subtitle">Count + turns/sec + 3-interval moving average (blank for first two).</div>
       </div>
 
+      <!-- Live statistics + test outputs -->
+      <div class="stats-panel">
+        <div class="stat">
+          <div class="label">This interval (events)</div>
+          <div id="intervalValue" class="value">0</div>
+          <div id="intervalDirectionBreakdown" class="direction-breakdown" hidden>−0 CCW • +0 CW</div>
+        </div>
+
+        <div class="stat">
+          <div class="label">Intervals logged</div>
+          <div id="intervalsLoggedValue" class="value">0</div>
+        </div>
+
+        <div class="stat">
+          <div class="label">This interval (turns/sec)</div>
+          <div id="intervalTurnsPerSecValue" class="value">0.000</div>
+        </div>
+
+        <div class="stat">
+          <div class="label">Average turns/sec (all intervals)</div>
+          <div id="avgTurnsPerSecAllValue" class="value">0.000</div>
+        </div>
+
+        <div class="stat">
+          <div class="label" id="movingAvgStatLabel">Max XX-sec avg (turns/sec)</div>
+          <div id="maxOfMovingAvgValue" class="value"></div>
+        </div>
+      </div>
+
       <div class="log">
         <table id="logTable">
           <thead>
@@ -438,6 +577,7 @@
               <th>#</th>
               <th>Interval end time</th>
               <th>Count</th>
+              <th class="direction-column">CCW (−) / CW (+)</th>
               <th>Turns/sec</th>
               <th id="avgHeader">30-sec average (turns/sec)</th>
               <th class="muted">Event / Interval</th>
@@ -491,6 +631,10 @@
       // Current-interval counters
       var intervalCount = 0;
       var intervalWeightedTurns = 0;
+      var intervalCounterclockwiseCount = 0;
+      var intervalClockwiseCount = 0;
+      var intervalSignedCount = 0;
+      var intervalSignedTurns = 0;
 
       // Total counts and weighted counts (not displayed)
       var total = 0;
@@ -505,6 +649,7 @@
       var stopAfterIntervals = 61;    // N + 1 (computed at Start)
 
       var eventKey = null, eventLabel = null, eventWeight = null;
+      var directionalMode = false;
 
       // Timer markers
       var intervalStart = null, nextBoundary = null;
@@ -519,15 +664,22 @@
 	  var intervalSecondsInput = document.getElementById('intervalSeconds');
       var eventTypeSelect = document.getElementById('eventTypeSelect');
       var desiredIntervalsInput = document.getElementById('desiredIntervals');
+      var directionModeToggle = document.getElementById('directionModeToggle');
       var settingsWarning = document.getElementById('settingsWarning');
 
       var clickBtn = document.getElementById('clickBtn');
+      var directionButtons = document.getElementById('directionButtons');
+      var ccwBtn = document.getElementById('ccwBtn');
+      var cwBtn = document.getElementById('cwBtn');
+      var ccwHint = document.getElementById('ccwHint');
+      var cwHint = document.getElementById('cwHint');
       var startBtn = document.getElementById('startBtn');
       var pauseBtn = document.getElementById('pauseBtn');
       var resetBtn = document.getElementById('resetBtn');
       var exportBtn = document.getElementById('exportBtn');
 
       var intervalValue = document.getElementById('intervalValue');
+      var intervalDirectionBreakdown = document.getElementById('intervalDirectionBreakdown');
       var intervalTurnsPerSecValue = document.getElementById('intervalTurnsPerSecValue');
       var intervalsLoggedValue = document.getElementById('intervalsLoggedValue');
 
@@ -692,6 +844,8 @@
 
       function updateStats(){
         intervalValue.textContent = intervalCount;
+        intervalDirectionBreakdown.textContent =
+          "−" + intervalCounterclockwiseCount + " CCW • +" + intervalClockwiseCount + " CW";
         intervalTurnsPerSecValue.textContent = fmtRate(currentTurnsPerSec());
         intervalsLoggedValue.textContent = logRows.length;
 
@@ -709,7 +863,7 @@ function renderLog(){
   if (logRows.length === 0){
     const tr0 = document.createElement("tr");
     tr0.innerHTML = `
-      <td colspan="6" class="muted" style="white-space:normal; padding:14px;">
+      <td colspan="${directionModeToggle.checked ? 7 : 6}" class="muted" style="white-space:normal; padding:14px;">
         No intervals logged yet — configure settings and press Start.
       </td>`;
     logBody.appendChild(tr0);
@@ -724,10 +878,14 @@ function renderLog(){
       : fmtRate(row.avg3TurnsPerSec);
 
     const tr = document.createElement("tr");
+    var directionDisplay = row.directionalMode
+      ? ("−" + row.counterclockwiseCount + " / +" + row.clockwiseCount)
+      : "";
     tr.innerHTML = `
       <td>${row.idx}</td>
       <td>${row.endTimeLocal}</td>
       <td><strong>${row.count}</strong></td>
+      <td class="direction-column"><strong>${directionDisplay}</strong></td>
       <td><strong>${fmtRate(row.turnsPerSec)}</strong></td>
       <td><strong>${avgDisplay}</strong></td>
       <td class="muted">${row.eventLabel} / ${row.intervalSeconds}s</td>`;
@@ -743,12 +901,19 @@ function renderLog(){
           "interval_end_local",
           "interval_end_iso",
           "count",
+          "counterclockwise_event_count",
+          "clockwise_event_count",
+          "signed_event_count",
+          "absolute_turns",
+          "signed_turns",
           "turns_per_sec",
+          "signed_turns_per_sec",
           "avg_turns_per_sec_over_3_intervals",
           "event_type_label",
           "event_type_key",
           "interval_seconds",
           "weight_per_event",
+          "two_direction_mode",
           "desired_intervals",
           "stop_after_intervals"
         ];
@@ -771,12 +936,19 @@ function renderLog(){
             safeLocal,
             r.endTimeISO,
             r.count,
+            r.counterclockwiseCount,
+            r.clockwiseCount,
+            r.signedCount,
+            r.turnsWeighted,
+            r.signedTurns,
             r.turnsPerSec,
+            r.signedTurnsPerSec,
             avgVal,
             safeLabel,
             r.eventKey,
             r.intervalSeconds,
             r.eventWeight,
+            r.directionalMode,
             desiredIntervals,
             stopAfterIntervals
           ].join(","));
@@ -809,18 +981,49 @@ function renderLog(){
         if (!isFinite(n) || n < 1) return null;
         return Math.floor(n);
       }
+      function getDirectionalMode(){
+        return !!directionModeToggle.checked;
+      }
 
       function setSettingsLocked(locked){
         intervalSecondsInput.disabled = locked;
         eventTypeSelect.disabled = locked;
         desiredIntervalsInput.disabled = locked;
+        directionModeToggle.disabled = locked;
         settingsWarning.style.display = "none";
+      }
+
+      function updateRecordControls(key, hasType, useDirectionalLayout){
+        document.body.classList.toggle('directional-enabled', useDirectionalLayout);
+        clickBtn.hidden = useDirectionalLayout;
+        directionButtons.hidden = !useDirectionalLayout;
+        intervalDirectionBreakdown.hidden = !useDirectionalLayout;
+
+        var controlsDisabled = !running;
+        clickBtn.disabled = controlsDisabled;
+        ccwBtn.disabled = controlsDisabled;
+        cwBtn.disabled = controlsDisabled;
+
+        if (!hasType) {
+          clickBtn.textContent = "Select an event type, then Start";
+          ccwHint.textContent = "Select an event type";
+          cwHint.textContent = "Select an event type";
+        } else if (running && warmupInterval) {
+          clickBtn.textContent = "Get ready...";
+          ccwHint.textContent = "Get ready...";
+          cwHint.textContent = "Get ready...";
+        } else {
+          clickBtn.textContent = "Record " + EVENT_TYPES[key].label;
+          ccwHint.textContent = "A / Left Arrow · −" + EVENT_TYPES[key].weight + " turn";
+          cwHint.textContent = "D / Right Arrow · +" + EVENT_TYPES[key].weight + " turn";
+        }
       }
 
       function refreshSettingsUI(){
         var key = getSelectedEventKey();
         var secs = getIntervalSeconds();
         var nIntervals = getDesiredIntervals();
+        var useDirectionalLayout = running || completed ? directionalMode : getDirectionalMode();
 
         var hasType = !!key;
         var hasInterval = (secs !== null);
@@ -832,19 +1035,12 @@ function renderLog(){
         startBtn.disabled = !(hasType && hasInterval && hasDesired && hasProjName && hasTestName) || running || completed;
 
         pauseBtn.disabled = !running;
-        clickBtn.disabled = !running;
-
-        if (!hasType) {
-		clickBtn.textContent = "Select an event type, then Start";
-		} else if (running && warmupInterval) {
-		  clickBtn.textContent = "Get ready...";
-        } else {
-		  clickBtn.textContent = "Record " + EVENT_TYPES[key].label;
-		}
+        updateRecordControls(key, hasType, useDirectionalLayout);
 
         if (hasType && hasInterval && hasDesired){
           runSummary.textContent =
             " • " + EVENT_TYPES[key].label +
+            (useDirectionalLayout ? " • CW/CCW mode" : "") +
             " • " + secs + "s interval" +
             " • stop at " + (nIntervals + 1) + " intervals";
         } else {
@@ -864,8 +1060,6 @@ function renderLog(){
 		if (running || completed) return;
 
 		warmupInterval = true;
-		
-		clickBtn.textContent = "Get ready...";
 
         var key = getSelectedEventKey();
         if (!key || !EVENT_TYPES[key]){
@@ -892,6 +1086,7 @@ function renderLog(){
         eventKey = key;
         eventLabel = EVENT_TYPES[key].label;
         eventWeight = EVENT_TYPES[key].weight;
+        directionalMode = getDirectionalMode();
 
         intervalSec = secs;
         intervalMs = secs * 1000;
@@ -943,6 +1138,8 @@ function renderLog(){
 
         // Disable buttons appropriately
         clickBtn.disabled = true;
+        ccwBtn.disabled = true;
+        cwBtn.disabled = true;
         pauseBtn.disabled = true;
         startBtn.disabled = true;
 
@@ -959,6 +1156,10 @@ function renderLog(){
 
         intervalCount = 0;
         intervalWeightedTurns = 0;
+        intervalCounterclockwiseCount = 0;
+        intervalClockwiseCount = 0;
+        intervalSignedCount = 0;
+        intervalSignedTurns = 0;
         total = 0;
         totalWeightedTurns = 0;
 
@@ -970,13 +1171,13 @@ function renderLog(){
         eventKey = null;
         eventLabel = null;
         eventWeight = null;
+        directionalMode = false;
 
         logRows.length = 0;
 
         setSettingsLocked(false);
         setTimerPill("Stopped");
 		
-		clickBtn.textContent = "Select an event type, then Start";
         updateStats();
         renderLog();
         refreshSettingsUI();
@@ -987,15 +1188,17 @@ function renderLog(){
 		if (warmupInterval) {
     		warmupInterval = false;
 			
-		// Swap record event button text back to Record
-		clickBtn.textContent = "Record " + EVENT_TYPES[eventKey].label;
-
     	// Reset counters so the first *logged* interval starts clean
     	intervalCount = 0;
     	intervalWeightedTurns = 0;
+    	intervalCounterclockwiseCount = 0;
+    	intervalClockwiseCount = 0;
+    	intervalSignedCount = 0;
+    	intervalSignedTurns = 0;
 
     	// Update the UI (interval stats drop to zero)
     	updateStats();
+    	refreshSettingsUI();
 
     	// Optional: beep/flash here to indicate "logging starts now"
     	beep();
@@ -1008,6 +1211,9 @@ function renderLog(){
 
         var endDate = new Date();
         var turnsPerSec = (intervalSec > 0) ? (intervalWeightedTurns / intervalSec) : 0;
+        var signedTurnsPerSec = directionalMode && intervalSec > 0
+          ? (intervalSignedTurns / intervalSec)
+          : "";
 
         // 3-interval moving average in turns/sec:
         // (turns_n + turns_{n-1} + turns_{n-2}) / (3*intervalSec)
@@ -1025,19 +1231,29 @@ function renderLog(){
           endTimeLocal: fmtLocalTime(endDate),
 
           count: intervalCount,
+          counterclockwiseCount: intervalCounterclockwiseCount,
+          clockwiseCount: intervalClockwiseCount,
+          signedCount: directionalMode ? intervalSignedCount : "",
           turnsWeighted: intervalWeightedTurns,
+          signedTurns: directionalMode ? intervalSignedTurns : "",
           turnsPerSec: turnsPerSec,
+          signedTurnsPerSec: signedTurnsPerSec,
           avg3TurnsPerSec: avg3,
 
           eventLabel: eventLabel,
           eventKey: eventKey,
           eventWeight: eventWeight,
+          directionalMode: directionalMode,
           intervalSeconds: intervalSec
         });
 
         // Reset interval counters
         intervalCount = 0;
         intervalWeightedTurns = 0;
+        intervalCounterclockwiseCount = 0;
+        intervalClockwiseCount = 0;
+        intervalSignedCount = 0;
+        intervalSignedTurns = 0;
 
         updateStats();
         renderLog();
@@ -1077,74 +1293,72 @@ function renderLog(){
         }
       }
 
-      // --- Record event event listener---
-      clickBtn.addEventListener('click', function(){
-        unlockAudioOnce(); //unlock audio for iOS
-		
-		if (!running || eventWeight === null || warmupInterval == true) return;
-	
-		flashButtonOnce(clickBtn);
-		
-		// specifically iOS-safe click sound must be inline with this function
-		
-		try {
-			ensureAudio();
+      // Record one event. Existing counts/rates always use absolute magnitude;
+      // signed fields are retained separately only for the advanced mode.
+      function recordEvent(direction, sourceButton){
+        unlockAudioOnce();
+        if (!running || eventWeight === null || warmupInterval) return;
 
-			const osc = audioCtx.createOscillator();
-			const gain = audioCtx.createGain();
+        if (directionalMode) {
+          if (direction !== -1 && direction !== 1) return;
+        } else {
+          direction = 0;
+        }
 
-			osc.type = "square";
-			osc.frequency.value = 1400;
+        flashButtonOnce(sourceButton);
+        clickSound();
 
-			const t = audioCtx.currentTime;
-			gain.gain.setValueAtTime(0.06, t);
-			gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
-
-			osc.connect(gain);
-			gain.connect(audioCtx.destination);
-
-			osc.start(t);
-			osc.stop(t + 0.03);
-		} catch (e) {}
-
-		//clickSound();
-        //ensureAudio();
-
+        var absoluteWeight = Math.abs(eventWeight);
         intervalCount += 1;
-        intervalWeightedTurns += eventWeight;
-
+        intervalWeightedTurns += absoluteWeight;
         total += 1;
-        totalWeightedTurns += eventWeight;
+        totalWeightedTurns += absoluteWeight;
+
+        if (directionalMode) {
+          if (direction < 0) intervalCounterclockwiseCount += 1;
+          if (direction > 0) intervalClockwiseCount += 1;
+          intervalSignedCount += direction;
+          intervalSignedTurns += direction * absoluteWeight;
+        }
 
         updateStats();
+      }
+
+      clickBtn.addEventListener('click', function(){ recordEvent(0, clickBtn); });
+      ccwBtn.addEventListener('click', function(){ recordEvent(-1, ccwBtn); });
+      cwBtn.addEventListener('click', function(){ recordEvent(1, cwBtn); });
+
+      // Keyboard controls: Space in standard mode; A/Left and D/Right in
+      // advanced mode. Auto-repeat and typing inside form fields are ignored.
+      document.addEventListener('keydown', function (e) {
+        if (e.repeat || !running) return;
+
+        var target = e.target;
+        var tag = target && target.tagName ? target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "select" || tag === "textarea" || (target && target.isContentEditable)) return;
+
+        if (directionalMode) {
+          var key = String(e.key || "").toLowerCase();
+          var isCounterclockwise = e.code === "KeyA" || key === "a" || e.key === "ArrowLeft";
+          var isClockwise = e.code === "KeyD" || key === "d" || e.key === "ArrowRight";
+
+          if (isCounterclockwise) {
+            e.preventDefault();
+            if (!ccwBtn.disabled) ccwBtn.click();
+          } else if (isClockwise) {
+            e.preventDefault();
+            if (!cwBtn.disabled) cwBtn.click();
+          }
+          // No Spacebar action in advanced directional mode.
+          return;
+        }
+
+        var isSpace = (e.code === "Space") || (e.key === " ");
+        if (isSpace) {
+          e.preventDefault();
+          if (!clickBtn.disabled) clickBtn.click();
+        }
       });
-
-
-	// ------------------------------------------------------------
-	// HOTKEY: Space bar = "Record Event" button
-	// ------------------------------------------------------------
-	document.addEventListener('keydown', function (e) {
-  		// Only respond to the space bar
-  		// e.code is "Space" on modern browsers; e.key can be " " (space character)
-  		var isSpace = (e.code === "Space") || (e.key === " ");
-  		if (!isSpace) return;
-
-  		// Prevent the default action (spacebar scrolls the page)
-  		e.preventDefault();
-
-  		// Avoid rapid auto-repeat if the user holds the spacebar down
-  		if (e.repeat) return;
-
-  		// Don't trigger if the user is focused in an input/select/textarea
-  		var t = e.target;
-  		var tag = t && t.tagName ? t.tagName.toLowerCase() : "";
-  		if (tag === "input" || tag === "select" || tag === "textarea") return;
-
-  		// Only click if the button is enabled (i.e., running)
-  		if (clickBtn && !clickBtn.disabled) {
-    		clickBtn.click(); // fires the same code as a mouse click
-  		}
-	});
 
 	  projectNameInput.addEventListener('input', function(){
 		refreshSettingsUI();
@@ -1168,6 +1382,14 @@ function renderLog(){
       eventTypeSelect.addEventListener('change', function(){
         settingsWarning.style.display = "none";
         if (!eventTypeSelect.disabled) refreshSettingsUI();
+      });
+
+      directionModeToggle.addEventListener('change', function(){
+        if (!directionModeToggle.disabled) {
+          updateStats();
+          renderLog();
+          refreshSettingsUI();
+        }
       });
 
       // Initialize
